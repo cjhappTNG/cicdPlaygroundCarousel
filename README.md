@@ -66,5 +66,7 @@ npm run build
 
 ## Credits
 
-This app was entirely vibe-coded with [opencode](https://opencode.ai) —
-not a single line was written by a human. 🤖
+This app was entirely vibe-coded with [opencode](https://opencode.ai),
+powered by [zai-org/GLM-5.2](https://huggingface.co/zai-org/GLM-5.2)
+via [trustedtokens.eu](https://trustedtokens.eu) — not a single line
+was written by a human. 🤖
