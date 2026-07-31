@@ -61,7 +61,7 @@ npm run build
 
 ## Tech stack
 
-- [Svelte 5](https://svelte.dev/) (runes mode)
+- [Svelte 5](https://svelte.dev/)
 - [Vite](https://vite.dev/)
 
 ## Credits
