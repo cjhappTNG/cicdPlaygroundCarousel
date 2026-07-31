@@ -1,43 +1,65 @@
-# Svelte + Vite
+# CI/CD Workshop — Intro Round Carousel
 
-This template should help get you started developing with Svelte in Vite.
+A Svelte web app that shows a tiled overview of participant introduction
+pages deployed to an S3 bucket, for use in code workshop intro rounds.
 
-## Recommended IDE Setup
+Each participant deploys a small `index.html` into their own folder in a
+shared S3 bucket. This app lists those folders and displays each page as
+a scaled-down preview tile.
 
-[VS Code](https://code.visualstudio.com/) + [Svelte](https://marketplace.visualstudio.com/items?itemName=svelte.svelte-vscode).
+## Features
 
-## Need an official Svelte framework?
+- **Tiled grid view** — all participant pages shown side by side, scaled
+  to fit their tiles without scrollbars.
+- **Full view** — click a tile to view the page in a viewport-filling
+  iframe; navigate back to the grid via a back button.
+- **Viewed checkmark** — opening a page in full view marks it with a ✓
+  overlay. The checkmark can be toggled off by clicking it. Viewed state
+  is persisted in `localStorage` and survives refreshes.
+- **Background refresh** — every 30s the bucket listing is re-fetched
+  (new participants appear, removed ones drop off) and each tile
+  re-fetches its page content so edits show up. A thin progress bar on
+  the refresh button indicates the time to the next refresh.
+- **Manual refresh** — the ↻ button triggers an immediate refresh.
 
-Check out [SvelteKit](https://github.com/sveltejs/kit#readme), which is also powered by Vite. Deploy anywhere with its serverless-first approach and adapt to various platforms, with out of the box support for TypeScript, SCSS, and Less, and easily-added support for mdsvex, GraphQL, PostCSS, Tailwind CSS, and more.
+## Getting started
 
-## Technical considerations
-
-**Why use this over SvelteKit?**
-
-- It brings its own routing solution which might not be preferable for some users.
-- It is first and foremost a framework that just happens to use Vite under the hood, not a Vite app.
-
-This template contains as little as possible to get started with Vite + Svelte, while taking into account the developer experience with regards to HMR and intellisense. It demonstrates capabilities on par with the other `create-vite` templates and is a good starting point for beginners dipping their toes into a Vite + Svelte project.
-
-Should you later need the extended capabilities and extensibility provided by SvelteKit, the template has been structured similarly to SvelteKit so that it is easy to migrate.
-
-**Why include `.vscode/extensions.json`?**
-
-Other templates indirectly recommend extensions via the README, but this file allows VS Code to prompt the user to install the recommended extension upon opening the project.
-
-**Why enable `checkJs` in the JS template?**
-
-It is likely that most cases of changing variable types in runtime are likely to be accidental, rather than deliberate. This provides advanced typechecking out of the box. Should you like to take advantage of the dynamically-typed nature of JavaScript, it is trivial to change the configuration.
-
-**Why is HMR not preserving my local component state?**
-
-HMR state preservation comes with a number of gotchas! It has been disabled by default in both `svelte-hmr` and `@sveltejs/vite-plugin-svelte` due to its often surprising behavior. You can read the details [here](https://github.com/sveltejs/svelte-hmr/tree/master/packages/svelte-hmr#preservation-of-local-state).
-
-If you have state that's important to retain within a component, consider creating an external store which would not be replaced by HMR.
-
-```js
-// store.js
-// An extremely simple external store
-import { writable } from 'svelte/store'
-export default writable(0)
+```sh
+npm install
+npm run dev
 ```
+
+The app runs against the S3 bucket `cicd-workshop-playground`
+(`eu-central-1`). The bucket listing is fetched via a Vite dev proxy
+(`/s3-list`) to avoid browser CORS restrictions during development.
+
+## How it works
+
+- **Bucket listing** — `src/lib/s3.js` fetches the bucket via the S3
+  ListObjectsV2 API (`?list-type=2&delimiter=/`). Each `CommonPrefixes`
+  entry corresponds to one participant's folder (their GitHub username).
+- **Tile previews** — `src/lib/Tile.svelte` fetches each page's HTML
+  through the proxy, injects a `<base>` tag so relative asset URLs
+  resolve to S3, and renders it in a `srcdoc` iframe. The iframe's
+  content height is measured and a CSS `scale()` transform shrinks it
+  to fit the tile.
+- **Full view** — `src/lib/FullView.svelte` loads the page directly from
+  the S3 URL in a full-viewport iframe.
+- **Persistence** — `src/lib/storage.js` saves the set of viewed
+  usernames to `localStorage`.
+
+## Production deployment
+
+Deploy the built app into the same S3 bucket (e.g. under a `carousel/`
+prefix) so that it is same-origin with the participant pages, avoiding
+the need for the dev proxy. Alternatively, configure CORS on the bucket.
+
+```sh
+npm run build
+# upload dist/ to the bucket
+```
+
+## Tech stack
+
+- [Svelte 5](https://svelte.dev/) (runes mode)
+- [Vite](https://vite.dev/)
