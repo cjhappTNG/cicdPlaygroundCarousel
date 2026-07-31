@@ -63,3 +63,8 @@ npm run build
 
 - [Svelte 5](https://svelte.dev/) (runes mode)
 - [Vite](https://vite.dev/)
+
+## Credits
+
+This app was entirely vibe-coded with [opencode](https://opencode.ai) —
+not a single line was written by a human. 🤖
